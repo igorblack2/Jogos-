@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameHub - Portal de Jogos</title>
+<style>
+/* ========== RESET & BASE ========== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-primary:#0a0a1a;
+  --bg-secondary:#12122a;
+  --bg-card:#1a1a3e;
+  --bg-card-hover:#222255;
+  --accent:#7c3aed;
+  --accent-light:#a78bfa;
+  --accent-glow:rgba(124,58,237,.35);
+  --cyan:#06b6d4;
+  --pink:#ec4899;
+  --green:#10b981;
+  --orange:#f59e0b;
+  --red:#ef4444;
+  --text-primary:#f1f5f9;
+  --text-secondary:#94a3b8;
+  --text-muted:#64748b;
+  --border:#2a2a5a;
+  --radius:12px;
+  --radius-lg:20px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+  --transition:all .3s cubic-bezier(.4,0,.2,1);
+  --font-main:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-main);
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;font-family:inherit}
+input,textarea,select{font-family:inherit}
+img{max-width:100%}
+
+/* ========== SCROLLBAR ========== */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg-primary)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:4px}
+
+/* ========== NAV ========== */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(10,10,26,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+  transition:var(--transition);
+}
+.nav-container{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  height:64px;
+}
+.nav-logo{
+  font-size:1.5rem;font-weight:800;
+  background:linear-gradient(135deg,var(--accent-light),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:-.5px;
+}
+.nav-links{display:flex;gap:.5rem;list-style:none}
+.nav-links a{
+  padding:.5rem 1rem;border-radius:8px;
+  font-size:.9rem;font-weight:500;
+  color:var(--text-secondary);
+  transition:var(--transition);
+  position:relative;
+}
+.nav-links a:hover,.nav-links a.active{
+  color:var(--text-primary);
+  background:rgba(124,58,237,.15);
+}
+.nav-links a.active::after{
+  content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  width:20px;height:3px;background:var(--accent);border-radius:2px;
+}
+.hamburger{
+  display:none;flex-direction:column;gap:5px;
+  background:none;padding:8px;
+}
+.hamburger span{
+  display:block;width:24px;height:2px;
+  background:var(--text-primary);border-radius:2px;
+  transition:var(--transition);
+}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+
+/* ========== SECTIONS ========== */
+.section{
+  min-height:100vh;padding:100px 2rem 4rem;
+  display:none;
+  animation:fadeInSection .5s ease;
+}
+.section.active{display:block}
+@keyframes fadeInSection{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.section-container{max-width:1100px;margin:0 auto}
+.section-title{
+  font-size:2.5rem;font-weight:800;text-align:center;
+  margin-bottom:.5rem;
+  background:linear-gradient(135deg,var(--text-primary),var(--accent-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.section-subtitle{
+  text-align:center;color:var(--text-secondary);
+  font-size:1.1rem;margin-bottom:3rem;max-width:600px;margin-left:auto;margin-right:auto;
+}
+
+/* ========== HOME ========== */
+.hero{text-align:center;padding:4rem 0}
+.hero-badge{
+  display:inline-block;padding:.4rem 1rem;
+  background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);
+  border-radius:50px;font-size:.85rem;color:var(--accent-light);
+  margin-bottom:1.5rem;
+}
+.hero h1{
+  font-size:clamp(2.2rem,6vw,4rem);font-weight:900;
+  line-height:1.15;margin-bottom:1rem;
+  background:linear-gradient(135deg,#fff 0%,var(--accent-light) 50%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero p{
+  font-size:1.2rem;color:var(--text-secondary);
+  max-width:600px;margin:0 auto 2.5rem;
+}
+.hero-buttons{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn{
+  padding:.75rem 2rem;border-radius:var(--radius);
+  font-size:1rem;font-weight:600;
+  transition:var(--transition);display:inline-flex;align-items:center;gap:.5rem;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),#6d28d9);
+  color:#fff;box-shadow:0 4px 20px var(--accent-glow);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--accent-glow)}
+.btn-outline{
+  background:transparent;color:var(--text-primary);
+  border:2px solid var(--border);
+}
+.btn-outline:hover{border-color:var(--accent);background:rgba(124,58,237,.1)}
+.features-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:1.5rem;margin-top:4rem;
+}
+.feature-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:2rem;text-align:center;
+  transition:var(--transition);
+}
+.feature-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:var(--shadow)}
+.feature-icon{font-size:2.5rem;margin-bottom:1rem}
+.feature-card h3{font-size:1.15rem;margin-bottom:.5rem}
+.feature-card p{color:var(--text-secondary);font-size:.9rem}
+
+/* ========== GAMES ========== */
+.games-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:1.5rem;
+}
+.game-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);overflow:hidden;
+  transition:var(--transition);position:relative;
+}
+.game-card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.game-card-image{
+  height:160px;display:flex;align-items:center;justify-content:center;
+  font-size:4rem;position:relative;overflow:hidden;
+}
+.game-card-image::before{
+  content:'';position:absolute;inset:0;opacity:.15;
+}
+.gc-memory .game-card-image{background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+.gc-quiz .game-card-image{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.gc-wordle .game-card-image{background:linear-gradient(135deg,#10b981,#06b6d4)}
+.gc-runner .game-card-image{background:linear-gradient(135deg,#ec4899,#f59e0b)}
+.gc-puzzle .game-card-image{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+.game-card-body{padding:1.5rem}
+.game-card-body h3{font-size:1.2rem;margin-bottom:.4rem}
+.game-card-body p{color:var(--text-secondary);font-size:.9rem;margin-bottom:1rem}
+.difficulty-tag{
+  display:inline-block;padding:.25rem .75rem;border-radius:50px;
+  font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  margin-bottom:1rem;
+}
+.diff-easy{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.diff-medium{background:rgba(245,158,11,.15);color:var(--orange);border:1px solid rgba(245,158,11,.3)}
+.diff-hard{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.btn-play{
+  width:100%;padding:.7rem;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--accent),#6d28d9);
+  color:#fff;font-weight:700;font-size:.95rem;
+  transition:var(--transition);
+}
+.btn-play:hover{box-shadow:0 4px 20px var(--accent-glow);transform:scale(1.02)}
+.btn-soon{
+  width:100%;padding:.7rem;border-radius:var(--radius);
+  background:rgba(100,116,139,.15);
+  color:var(--text-muted);font-weight:700;font-size:.95rem;
+  border:1px solid var(--border);cursor:default;
+}
+
+/* ========== MODAL ========== */
+.modal-overlay{
+  position:fixed;inset:0;z-index:2000;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+  padding:1rem;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--bg-secondary);border:1px solid var(--border);
+  border-radius:var(--radius-lg);width:100%;max-width:700px;
+  max-height:90vh;overflow-y:auto;position:relative;
+  box-shadow:0 24px 80px rgba(0,0,0,.6);
+  animation:modalIn .3s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--bg-secondary);z-index:10;
+  border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+}
+.modal-header h2{font-size:1.25rem;font-weight:700}
+.modal-close{
+  width:36px;height:36px;border-radius:8px;
+  background:rgba(255,255,255,.05);color:var(--text-secondary);
+  font-size:1.3rem;display:flex;align-items:center;justify-content:center;
+  transition:var(--transition);
+}
+.modal-close:hover{background:rgba(239,68,68,.2);color:var(--red)}
+.modal-body{padding:1.5rem}
+.modal-body::-webkit-scrollbar{width:6px}
+.modal-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* Difficulty selector */
+.diff-selector{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.diff-btn{
+  padding:.4rem 1rem;border-radius:50px;font-size:.8rem;font-weight:700;
+  background:rgba(255,255,255,.05);color:var(--text-secondary);
+  border:1px solid var(--border);transition:var(--transition);
+}
+.diff-btn.active{
+  background:var(--accent);color:#fff;border-color:var(--accent);
+  box-shadow:0 2px 12px var(--accent-glow);
+}
+.diff-btn:hover:not(.active){border-color:var(--accent-light);color:var(--text-primary)}
+
+/* ========== MEMORY GAME ========== */
+.memory-grid{
+  display:grid;gap:8px;margin:0 auto;
+  max-width:500px;
+}
+.memory-grid.g3x4{grid-template-columns:repeat(3,1fr)}
+.memory-grid.g4x4{grid-template-columns:repeat(4,1fr)}
+.memory-grid.g4x5{grid-template-columns:repeat(4,1fr)}
+.memory-card{
+  aspect-ratio:1;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--bg-card),var(--bg-card-hover));
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;cursor:pointer;
+  transition:var(--transition);
+  user-select:none;position:relative;
+}
+.memory-card .card-front{display:none}
+.memory-card .card-back{display:none;font-size:2rem}
+.memory-card.flipped{
+  background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.2));
+  border-color:var(--accent);
+  transform:rotateY(180deg);
+}
+.memory-card.flipped .card-front{display:block}
+.memory-card.flipped .card-back{display:none}
+.memory-card:not(.flipped) .card-front{display:none}
+.memory-card:not(.flipped) .card-back{display:block}
+.memory-card:not(.flipped){
+  background:linear-gradient(135deg,var(--bg-card),#2a2a5a);
+}
+.memory-card.matched{
+  background:rgba(16,185,129,.15);border-color:var(--green);
+  pointer-events:none;
+}
+.memory-stats{
+  display:flex;justify-content:center;gap:2rem;margin-bottom:1rem;
+  color:var(--text-secondary);font-size:.9rem;
+}
+.memory-stats span{font-weight:700;color:var(--text-primary)}
+
+/* ========== QUIZ ========== */
+.quiz-container{text-align:center}
+.quiz-progress{
+  width:100%;height:6px;background:var(--bg-card);
+  border-radius:3px;margin-bottom:1.5rem;overflow:hidden;
+}
+.quiz-progress-bar{
+  height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));
+  border-radius:3px;transition:width .4s ease;
+}
+.quiz-timer{
+  font-size:1.1rem;color:var(--orange);font-weight:700;
+  margin-bottom:1rem;
+}
+.quiz-timer.urgent{color:var(--red);animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.quiz-question{
+  font-size:1.2rem;font-weight:600;margin-bottom:1.5rem;
+  line-height:1.5;
+}
+.quiz-options{display:flex;flex-direction:column;gap:.75rem}
+.quiz-option{
+  padding:1rem 1.25rem;border-radius:var(--radius);
+  background:var(--bg-card);border:2px solid var(--border);
+  text-align:left;font-size:1rem;color:var(--text-primary);
+  transition:var(--transition);
+}
+.quiz-option:hover{border-color:var(--accent);background:rgba(124,58,237,.1)}
+.quiz-option.correct{border-color:var(--green);background:rgba(16,185,129,.15);color:var(--green)}
+.quiz-option.wrong{border-color:var(--red);background:rgba(239,68,68,.15);color:var(--red)}
+.quiz-option:disabled{cursor:default;opacity:.7}
+.quiz-result{
+  text-align:center;padding:2rem 0;
+}
+.quiz-result .score{
+  font-size:3rem;font-weight:900;
+  background:linear-gradient(135deg,var(--accent-light),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+/* ========== WORDLE ========== */
+.wordle-container{text-align:center}
+.wordle-tips{
+  background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);
+  border-radius:var(--radius);padding:.75rem 1rem;
+  font-size:.85rem;color:var(--accent-light);margin-bottom:1.5rem;
+}
+.wordle-grid{
+  display:flex;flex-direction:column;gap:6px;
+  align-items:center;margin-bottom:1.5rem;
+}
+.wordle-row{display:flex;gap:6px}
+.wordle-cell{
+  width:52px;height:52px;border-radius:8px;
+  background:var(--bg-card);border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;font-weight:700;text-transform:uppercase;
+  transition:var(--transition);
+}
+.wordle-cell.filled{border-color:var(--text-secondary)}
+.wordle-cell.correct{background:var(--green);border-color:var(--green)}
+.wordle-cell.present{background:var(--orange);border-color:var(--orange)}
+.wordle-cell.absent{background:#3a3a5c;border-color:#3a3a5c}
+.wordle-cell.anim{animation:flipCell .3s ease}
+@keyframes flipCell{0%{transform:scaleY(1)}50%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+.wordle-keyboard{
+  display:flex;flex-direction:column;gap:6px;
+  align-items:center;max-width:500px;margin:0 auto;
+}
+.wordle-key-row{display:flex;gap:5px}
+.wordle-key{
+  min-width:32px;height:42px;border-radius:6px;
+  background:var(--bg-card);border:1px solid var(--border);
+  color:var(--text-primary);font-size:.85rem;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  transition:var(--transition);padding:0 4px;
+}
+.wordle-key:hover{background:var(--bg-card-hover)}
+.wordle-key.correct{background:var(--green);border-color:var(--green)}
+.wordle-key.present{background:var(--orange);border-color:var(--orange)}
+.wordle-key.absent{background:#3a3a5c;border-color:#3a3a5c;color:var(--text-muted)}
+.wordle-key.wide{min-width:56px}
+.wordle-input-area{
+  display:flex;gap:.5rem;justify-content:center;margin-top:1rem;
+}
+.wordle-input{
+  padding:.6rem 1rem;border-radius:var(--radius);
+  background:var(--bg-card);border:2px solid var(--border);
+  color:var(--text-primary);font-size:1rem;text-align:center;
+  text-transform:uppercase;width:200px;outline:none;
+}
+.wordle-input:focus{border-color:var(--accent)}
+.btn-wordle{
+  padding:.6rem 1.5rem;border-radius:var(--radius);
+  background:var(--accent);color:#fff;font-weight:700;
+  transition:var(--transition);
+}
+.btn-wordle:hover{background:#6d28d9}
+
+
+
+/* ========== SLIDING PUZZLE ========== */
+.puzzle-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:4px;max-width:280px;margin:0 auto;
+}
+.puzzle-tile{
+  aspect-ratio:1;border-radius:8px;
+  background:linear-gradient(135deg,var(--bg-card),var(--bg-card-hover));
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;font-weight:800;
+  cursor:pointer;transition:var(--transition);
+  color:var(--text-primary);
+}
+.puzzle-tile:hover{border-color:var(--accent)}
+.puzzle-tile.empty{background:transparent;border-color:transparent;cursor:default}
+.puzzle-tile.empty:hover{border-color:transparent}
+.puzzle-moves{text-align:center;margin-top:1rem;color:var(--text-secondary)}
+.puzzle-moves span{color:var(--accent-light);font-weight:700}
+
+/* ========== ABOUT ========== */
+.about-content{
+  max-width:700px;margin:0 auto;
+}
+.about-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:2.5rem;
+  margin-bottom:1.5rem;
+}
+.about-card h3{
+  font-size:1.3rem;margin-bottom:1rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.about-card p{color:var(--text-secondary);line-height:1.8}
+.about-stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:1rem;margin-top:2rem;
+}
+.stat-box{
+  text-align:center;padding:1.5rem;
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius);
+}
+.stat-box .num{
+  font-size:2rem;font-weight:900;
+  background:linear-gradient(135deg,var(--accent-light),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.stat-box .label{color:var(--text-secondary);font-size:.85rem;margin-top:.25rem}
+
+/* ========== CONTACT ========== */
+.contact-wrapper{
+  max-width:600px;margin:0 auto;
+}
+.contact-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:2.5rem;
+}
+.form-group{margin-bottom:1.25rem}
+.form-group label{
+  display:block;font-size:.9rem;font-weight:600;
+  margin-bottom:.4rem;color:var(--text-secondary);
+}
+.form-group input,.form-group textarea{
+  width:100%;padding:.75rem 1rem;border-radius:var(--radius);
+  background:var(--bg-secondary);border:2px solid var(--border);
+  color:var(--text-primary);font-size:1rem;outline:none;
+  transition:var(--transition);
+}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group textarea{resize:vertical;min-height:120px}
+.btn-submit{
+  width:100%;padding:.85rem;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--accent),#6d28d9);
+  color:#fff;font-size:1rem;font-weight:700;
+  transition:var(--transition);
+}
+.btn-submit:hover{box-shadow:0 4px 20px var(--accent-glow);transform:translateY(-2px)}
+.form-success{
+  display:none;text-align:center;padding:2rem;
+  color:var(--green);font-weight:600;font-size:1.1rem;
+}
+.form-success.show{display:block}
+
+/* ========== FOOTER ========== */
+.footer{
+  text-align:center;padding:2rem;
+  border-top:1px solid var(--border);
+  color:var(--text-muted);font-size:.85rem;
+  margin-top:2rem;
+}
+
+/* ========== RESPONSIVE ========== */
+@media(max-width:768px){
+  .nav-links{
+    position:fixed;top:64px;left:0;right:0;
+    background:rgba(10,10,26,.98);
+    backdrop-filter:blur(16px);
+    flex-direction:column;padding:1rem;
+    border-bottom:1px solid var(--border);
+    transform:translateY(-120%);opacity:0;
+    transition:var(--transition);
+    pointer-events:none;
+  }
+  .nav-links.open{transform:translateY(0);opacity:1;pointer-events:all}
+  .hamburger{display:flex}
+  .hero h1{font-size:2rem}
+  .section-title{font-size:1.8rem}
+  .games-grid{grid-template-columns:1fr}
+  .modal{max-width:100%;margin:0;border-radius:var(--radius-lg)}
+  .wordle-cell{width:44px;height:44px;font-size:1.1rem}
+  .wordle-key{min-width:28px;height:38px;font-size:.75rem}
+  .wordle-key.wide{min-width:48px}
+  .memory-grid.g3x4{grid-template-columns:repeat(3,1fr)}
+  .memory-grid.g4x4{grid-template-columns:repeat(4,1fr)}
+  .memory-grid.g4x5{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:480px){
+  .section{padding:80px 1rem 2rem}
+  .modal-body{padding:1rem}
+  .wordle-cell{width:38px;height:38px;font-size:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="#" class="nav-logo">🎮 GameHub</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#" data-section="home" class="active">Início</a></li>
+      <li><a href="#" data-section="games">Jogos</a></li>
+      <li><a href="#" data-section="about">Sobre</a></li>
+      <li><a href="#" data-section="contact">Contato</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<section class="section active" id="home">
+  <div class="section-container">
+    <div class="hero">
+      <span class="hero-badge">✨ Bem-vindo ao GameHub</span>
+      <h1>Divirta-se com Jogos Incríveis Direto no Navegador</h1>
+      <p>Uma coleção de jogos clássicos e modernos, prontos para jogar. Sem downloads, sem complicação — apenas diversão!</p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" onclick="navigateTo('games')">🎮 Jogar Agora</button>
+        <button class="btn btn-outline" onclick="navigateTo('about')">Saiba Mais →</button>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>Desafie sua Mente</h3>
+        <p>Jogos de memória, quiz e palavras para exercitar o cérebro.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instantâneo</h3>
+        <p>Sem downloads ou instalações. Clique e jogue imediatamente.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Multiplataforma</h3>
+        <p>Funciona perfeitamente em computadores, tablets e celulares.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section class="section" id="games">
+  <div class="section-container">
+    <h2 class="section-title">🎮 Nossos Jogos</h2>
+    <p class="section-subtitle">Escolha um jogo e divirta-se! Cada um oferece desafios em diferentes níveis de dificuldade.</p>
+    <div class="games-grid">
+      <!-- Memory -->
+      <div class="game-card gc-memory">
+        <div class="game-card-image">🃏</div>
+        <div class="game-card-body">
+          <h3>Jogo da Memória</h3>
+          <p>Encontre todos os pares de cartas. Teste sua memória em 3 níveis de dificuldade.</p>
+          <span class="difficulty-tag diff-easy">Fácil → Difícil</span>
+          <button class="btn-play" onclick="openGame('memory')">▶ Jogar</button>
+        </div>
+      </div>
+      <!-- Quiz -->
+      <div class="game-card gc-quiz">
+        <div class="game-card-image">❓</div>
+        <div class="game-card-body">
+          <h3>Quiz Interativo</h3>
+          <p>Responda perguntas de cultura geral. O tempo e a quantidade mudam com a dificuldade.</p>
+          <span class="difficulty-tag diff-medium">Médio</span>
+          <button class="btn-play" onclick="openGame('quiz')">▶ Jogar</button>
+        </div>
+      </div>
+      <!-- Wordle -->
+      <div class="game-card gc-wordle">
+        <div class="game-card-image">🔤</div>
+        <div class="game-card-body">
+          <h3>Adivinhe a Palavra</h3>
+          <p>Descubra a palavra secreta. No modo fácil há dicas, no difícil é puro desafio!</p>
+          <span class="difficulty-tag diff-hard">Difícil</span>
+          <button class="btn-play" onclick="openGame('wordle')">▶ Jogar</button>
+        </div>
+      </div>
+      <!-- Runner -->
+      <div class="game-card gc-runner">
+        <div class="game-card-image">🏃</div>
+        <div class="game-card-body">
+          <h3>Endless Runner</h3>
+          <p>Corra e desvie dos obstáculos em um jogo de reflexos infinito!</p>
+          <span class="difficulty-tag diff-easy">Fácil</span>
+          <button class="btn-play" onclick="openGame('runner')">▶ Jogar</button>
+        </div>
+      </div>
+      <!-- Sliding Puzzle -->
+      <div class="game-card gc-puzzle">
+        <div class="game-card-image">🧩</div>
+        <div class="game-card-body">
+          <h3>Sliding Puzzle</h3>
+          <p>Organize as peças deslizantes em ordem numérica. Um clássico quebra-cabeças!</p>
+          <span class="difficulty-tag diff-medium">Médio</span>
+          <button class="btn-play" onclick="openGame('puzzle')">▶ Jogar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="section-container">
+    <h2 class="section-title">📋 Sobre o GameHub</h2>
+    <p class="section-subtitle">Conheça a história por trás deste portal de jogos online.</p>
+    <div class="about-content">
+      <div class="about-card">
+        <h3>🚀 Nossa Missão</h3>
+        <p>O GameHub nasceu da ideia de criar um espaço acessível e divertido para todos os amantes de jogos casuais. Acreditamos que a diversão não precisa de downloads pesados ou instalações complicadas — basta abrir o navegador e jogar. Nosso objetivo é oferecer uma experiência fluida, bonita e desafiadora para todas as idades.</p>
+      </div>
+      <div class="about-card">
+        <h3>💡 Como Funciona</h3>
+        <p>Todos os jogos são desenvolvidos com tecnologias web padrão (HTML5, CSS3 e JavaScript Vanilla), garantindo compatibilidade total com qualquer navegador moderno. Sem plugins, sem rastreadores, sem anúncios intrusivos — apenas jogos puros e divertidos.</p>
+      </div>
+      <div class="about-stats">
+        <div class="stat-box"><div class="num">5</div><div class="label">Jogos Disponíveis</div></div>
+        <div class="stat-box"><div class="num">3</div><div class="label">Níveis de Dificuldade</div></div>
+        <div class="stat-box"><div class="num">100%</div><div class="label">Gratuito</div></div>
+        <div class="stat-box"><div class="num">0</div><div class="label">Downloads</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="section-container">
+    <h2 class="section-title">📬 Contato</h2>
+    <p class="section-subtitle">Tem uma sugestão, encontrou um bug ou quer nos parabenizar? Envie uma mensagem!</p>
+    <div class="contact-wrapper">
+      <div class="contact-card">
+        <form id="contactForm">
+          <div class="form-group">
+            <label for="name">Nome</label>
+            <input type="text" id="name" placeholder="Seu nome completo" required>
+          </div>
+          <div class="form-group">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" placeholder="seu@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="message">Mensagem</label>
+            <textarea id="message" placeholder="Escreva sua mensagem aqui..." required></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Enviar Mensagem 🚀</button>
+        </form>
+        <div class="form-success" id="formSuccess">
+          ✅ Mensagem enviada com sucesso! Obrigado pelo contato.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>© 2026 GameHub — Feito por Igor Santos.</p>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Jogo</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ===========================
+   NAVIGATION
+=========================== */
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('.nav-links a');
+const hamburger = document.getElementById('hamburger');
+const navMenu = document.getElementById('navLinks');
+
+function navigateTo(sectionId) {
+  sections.forEach(s => s.classList.remove('active'));
+  navLinks.forEach(l => l.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+  navLinks.forEach(l => {
+    if (l.dataset.section === sectionId) l.classList.add('active');
+  });
+  navMenu.classList.remove('open');
+  hamburger.classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+navLinks.forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    navigateTo(link.dataset.section);
+  });
+});
+
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  navMenu.classList.toggle('open');
+});
+
+/* ===========================
+   MODAL
+=========================== */
+const modalOverlay = document.getElementById('modalOverlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+let currentGameCleanup = null;
+
+function openGame(game) {
+  modalOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  if (game === 'memory') initMemoryGame();
+  else if (game === 'quiz') initQuizGame();
+  else if (game === 'wordle') initWordleGame();
+  else if (game === 'runner') initRunnerGame();
+  else if (game === 'puzzle') initPuzzleGame();
+}
+
+function closeModal() {
+  modalOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+  if (currentGameCleanup) { currentGameCleanup(); currentGameCleanup = null; }
+}
+
+modalOverlay.addEventListener('click', e => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ===========================
+   MEMORY GAME
+=========================== */
+const memoryEmojis = ['🎮','🎲','🎯','🏆','🚀','⭐','🔥','💎','🎪','🎭','🎨','🎵','🌈','🦄','🐉','🍕','🎸','🌺','🦋','🐙'];
+
+function initMemoryGame() {
+  if (currentGameCleanup) { currentGameCleanup(); currentGameCleanup = null; }
+  modalTitle.textContent = '🃏 Jogo da Memória';
+  let difficulty = 'easy';
+  let flipped = [];
+  let matched = 0;
+  let totalPairs = 0;
+  let moves = 0;
+  let timerInterval = null;
+  let timeLeft = 0;
+  let locked = false;
+
+  function render() {
+    let cols, pairs;
+    if (difficulty === 'easy') { cols = 3; pairs = 6; }
+    else if (difficulty === 'medium') { cols = 4; pairs = 8; }
+    else { cols = 4; pairs = 10; }
+    totalPairs = pairs;
+    matched = 0; moves = 0; flipped = []; locked = false;
+    if (timerInterval) clearInterval(timerInterval);
+    timeLeft = difficulty === 'hard' ? 90 : 0;
+
+    const emojis = shuffle([...memoryEmojis]).slice(0, pairs);
+    const cards = shuffle([...emojis, ...emojis]);
+
+    let gridClass = difficulty === 'easy' ? 'g3x4' : difficulty === 'medium' ? 'g4x4' : 'g4x5';
+
+    let html = `<div class="diff-selector">
+      <button class="diff-btn ${difficulty==='easy'?'active':''}" data-d="easy">Fácil (3×4)</button>
+      <button class="diff-btn ${difficulty==='medium'?'active':''}" data-d="medium">Médio (4×4)</button>
+      <button class="diff-btn ${difficulty==='hard'?'active':''}" data-d="hard">Difícil (4×5)</button>
+    </div>`;
+
+    html += `<div class="memory-stats">
+      <div>Jogadas: <span id="memMoves">0</span></div>
+      <div>Pares: <span id="memPairs">0</span>/${pairs}</div>
+      ${difficulty === 'hard' ? '<div>Tempo: <span id="memTimer">90</span>s</div>' : ''}
+    </div>`;
+
+    html += `<div class="memory-grid ${gridClass}" id="memGrid">`;
+    cards.forEach((emoji, i) => {
+      html += `<div class="memory-card" data-index="${i}" data-emoji="${emoji}">
+        <span class="card-front">${emoji}</span>
+        <span class="card-back">❓</span>
+      </div>`;
+    });
+    html += '</div>';
+
+    modalBody.innerHTML = html;
+
+    // Difficulty buttons
+    modalBody.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        difficulty = btn.dataset.d;
+        render();
+      });
+    });
+
+    // Card clicks
+    modalBody.querySelectorAll('.memory-card').forEach(card => {
+      card.addEventListener('click', () => flipCard(card));
+    });
+
+    // Timer for hard mode
+    if (difficulty === 'hard') {
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        const el = document.getElementById('memTimer');
+        if (el) el.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          alert('⏰ Tempo esgotado! Tente novamente.');
+          render();
+        }
+      }, 1000);
+    }
+
+    currentGameCleanup = () => { if (timerInterval) clearInterval(timerInterval); };
+  }
+
+  function flipCard(card) {
+    if (locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    card.classList.add('flipped');
+    flipped.push(card);
+    if (flipped.length === 2) {
+      moves++;
+      document.getElementById('memMoves').textContent = moves;
+      locked = true;
+      const [a, b] = flipped;
+      if (a.dataset.emoji === b.dataset.emoji) {
+        a.classList.add('matched');
+        b.classList.add('matched');
+        matched++;
+        document.getElementById('memPairs').textContent = matched;
+        flipped = [];
+        locked = false;
+        if (matched === totalPairs) {
+          if (timerInterval) clearInterval(timerInterval);
+          setTimeout(() => alert(`🎉 Parabéns! Você completou em ${moves} jogadas!`), 300);
+        }
+      } else {
+        setTimeout(() => {
+          a.classList.remove('flipped');
+          b.classList.remove('flipped');
+          flipped = [];
+          locked = false;
+        }, 800);
+      }
+    }
+  }
+
+  render();
+}
+
+/* ===========================
+   QUIZ GAME
+=========================== */
+const quizQuestions = [
+  { q: "Qual é o maior planeta do Sistema Solar?", o: ["Júpiter", "Saturno", "Netuno", "Urano"], a: 0 },
+  { q: "Em que ano o Brasil foi descoberto?", o: ["1498", "1500", "1502", "1492"], a: 1 },
+  { q: "Qual é o elemento químico do símbolo 'O'?", o: ["Ouro", "Ósmio", "Oxigênio", "Olívio"], a: 2 },
+  { q: "Quem pintou a Mona Lisa?", o: ["Michelangelo", "Da Vinci", "Raphael", "Donatello"], a: 1 },
+  { q: "Qual é a capital da Austrália?", o: ["Sydney", "Melbourne", "Canberra", "Brisbane"], a: 2 },
+  { q: "Quantos ossos tem o corpo humano adulto?", o: ["196", "206", "216", "226"], a: 1 },
+  { q: "Qual é o rio mais longo do mundo?", o: ["Amazonas", "Nilo", "Yangtzé", "Mississippi"], a: 1 },
+  { q: "Qual linguagem de programação foi criada por Brendan Eich?", o: ["Python", "Java", "JavaScript", "C++"], a: 2 },
+  { q: "Qual é a fórmula da água?", o: ["CO2", "H2O", "NaCl", "O2"], a: 1 },
+  { q: "Em que continente fica o Egito?", o: ["Ásia", "Europa", "África", "América"], a: 2 },
+  { q: "Qual é o menor país do mundo?", o: ["Mônaco", "Vaticano", "San Marino", "Liechtenstein"], a: 1 },
+  { q: "Quantos lados tem um hexágono?", o: ["5", "6", "7", "8"], a: 1 },
+  { q: "Quem escreveu 'Dom Casmurro'?", o: ["José de Alencar", "Machado de Assis", "Graciliano Ramos", "Jorge Amado"], a: 1 },
+  { q: "Qual é a velocidade da luz (aprox.)?", o: ["150.000 km/s", "300.000 km/s", "450.000 km/s", "600.000 km/s"], a: 1 },
+  { q: "Qual animal é conhecido como rei da selva?", o: ["Tigre", "Elefante", "Leão", "Gorila"], a: 2 },
+  { q: "Quantos continentes existem?", o: ["5", "6", "7", "8"], a: 1 },
+  { q: "Qual é o metal mais abundante na crosta terrestre?", o: ["Ferro", "Alumínio", "Cobre", "Zinco"], a: 1 },
+  { q: "O que significa a sigla HTTP?", o: ["HyperText Transfer Protocol", "High Tech Transfer Program", "HyperText Transmission Process", "Home Tool Transfer Protocol"], a: 0 },
+  { q: "Qual é o oceano mais profundo?", o: ["Atlântico", "Índico", "Pacífico", "Ártico"], a: 2 },
+  { q: "Quem inventou o telefone?", o: ["Edison", "Tesla", "Bell", "Marconi"], a: 2 },
+];
+
+function initQuizGame() {
+  if (currentGameCleanup) { currentGameCleanup(); currentGameCleanup = null; }
+  modalTitle.textContent = '❓ Quiz Interativo';
+
+  let difficulty = 'medium';
+  let currentQ = 0;
+  let score = 0;
+  let questions = [];
+  let timerInterval = null;
+  let timeLeft = 0;
+
+  function getSettings() {
+    if (difficulty === 'easy') return { count: 5, time: 30 };
+    if (difficulty === 'medium') return { count: 10, time: 20 };
+    return { count: 15, time: 12 };
+  }
+
+  function startQuiz() {
+    const settings = getSettings();
+    questions = shuffle([...quizQuestions]).slice(0, settings.count);
+    currentQ = 0; score = 0;
+    showQuestion();
+  }
+
+  function showQuestion() {
+    if (currentGameCleanup) { currentGameCleanup(); currentGameCleanup = null; }
+    const settings = getSettings();
+    if (currentQ >= questions.length) { showResult(); return; }
+
+    timeLeft = settings.time;
+    const q = questions[currentQ];
+    const progress = ((currentQ) / questions.length * 100).toFixed(0);
+
+    let html = `<div class="quiz-container">
+      <div class="diff-selector">
+        <button class="diff-btn ${difficulty==='easy'?'active':''}" data-d="easy">Fácil</button>
+        <button class="diff-btn ${difficulty==='medium'?'active':''}" data-d="medium">Médio</button>
+        <button class="diff-btn ${difficulty==='hard'?'active':''}" data-d="hard">Difícil</button>
+      </div>
+      <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${progress}%"></div></div>
+      <div class="quiz-timer" id="quizTimer">⏱ ${settings.time}s</div>
+      <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:.5rem">Pergunta ${currentQ + 1} de ${questions.length}</p>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options" id="quizOptions">`;
+
+    q.o.forEach((opt, i) => {
+      html += `<button class="quiz-option" data-index="${i}">${opt}</button>`;
+    });
+
+    html += `</div></div>`;
+    modalBody.innerHTML = html;
+
+    // Difficulty buttons
+    modalBody.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        difficulty = btn.dataset.d;
+        startQuiz();
+      });
+    });
+
+    // Option clicks
+    modalBody.querySelectorAll('.quiz-option').forEach(btn => {
+      btn.addEventListener('click', () => selectAnswer(btn, parseInt(btn.dataset.index)));
+    });
+
+    // Timer
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      const el = document.getElementById('quizTimer');
+      if (el) {
+        el.textContent = `⏱ ${timeLeft}s`;
+        if (timeLeft <= 5) el.classList.add('urgent');
+        else el.classList.remove('urgent');
+      }
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        // Auto-wrong
+        const opts = modalBody.querySelectorAll('.quiz-option');
+        opts.forEach((o, i) => {
+          o.disabled = true;
+          if (i === q.a) o.classList.add('correct');
+        });
+        setTimeout(() => { currentQ++; showQuestion(); }, 1500);
+      }
+    }, 1000);
+
+    currentGameCleanup = () => { if (timerInterval) clearInterval(timerInterval); };
+  }
+
+  function selectAnswer(btn, index) {
+    if (timerInterval) clearInterval(timerInterval);
+    const q = questions[currentQ];
+    const opts = modalBody.querySelectorAll('.quiz-option');
+    opts.forEach(o => o.disabled = true);
+
+    if (index === q.a) {
+      btn.classList.add('correct');
+      score++;
+    } else {
+      btn.classList.add('wrong');
+      opts[q.a].classList.add('correct');
+    }
+
+    setTimeout(() => { currentQ++; showQuestion(); }, 1500);
+  }
+
+  function showResult() {
+    if (timerInterval) clearInterval(timerInterval);
+    const pct = ((score / questions.length) * 100).toFixed(0);
+    let emoji = pct >= 80 ? '🏆' : pct >= 50 ? '👏' : '💪';
+    modalBody.innerHTML = `<div class="quiz-result">
+      <div style="font-size:3rem;margin-bottom:1rem">${emoji}</div>
+      <div class="score">${score}/${questions.length}</div>
+      <p style="color:var(--text-secondary);margin:1rem 0;font-size:1.1rem">
+        Você acertou ${pct}% das perguntas!
+      </p>
+      <button class="btn btn-primary" onclick="startQuiz()" style="margin-top:1rem">🔄 Jogar Novamente</button>
+    </div>`;
+  }
+
+  // Override startQuiz to be callable from result
+  window._quizRestart = startQuiz;
+
+  modalBody.innerHTML = `<div class="quiz-container">
+    <div class="diff-selector">
+      <button class="diff-btn ${difficulty==='easy'?'active':''}" data-d="easy">Fácil</button>
+      <button class="diff-btn ${difficulty==='medium'?'active':''}" data-d="medium">Médio</button>
+      <button class="diff-btn ${difficulty==='hard'?'active':''}" data-d="hard">Difícil</button>
+    </div>
+    <p style="color:var(--text-secondary);margin:2rem 0">Escolha a dificuldade e comece o quiz!</p>
+    <button class="btn btn-primary" id="quizStartBtn">▶ Iniciar Quiz</button>
+  </div>`;
+
+  modalBody.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      difficulty = btn.dataset.d;
+      modalBody.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  document.getElementById('quizStartBtn').addEventListener('click', startQuiz);
+}
+
+/* ===========================
+   WORDLE GAME
+=========================== */
+const wordsEasy = [
+  { word: "gato", hint: "Animal doméstico que mia" },
+  { word: "pato", hint: "Ave que nada e faz 'quá quá'" },
+  { word: "bola", hint: "Objeto redondo usado em esportes" },
+  { word: "mesa", hint: "Móvel com quatro pernas" },
+  { word: "fogo", hint: "Produz calor e luz" },
+  { word: "casa", hint: "Lugar onde moramos" },
+  { word: "sapo", hint: "Anfíbio que pula e faz 'croac'" },
+  { word: "bolo", hint: "Doce comemorado no aniversário" },
+  { word: "dedo", hint: "Temos dez nas mãos" },
+  { word: "nuvem", hint: "Fica no céu e traz chuva" },
+  { word: "livro", hint: "Objeto com páginas para leitura" },
+  { word: "porta", hint: "Por onde entramos numa sala" },
+];
+const wordsHard = ["chuva", "noite", "pedra", "flor", "verde", "campo", "navio", "papel", "mundo", "terra", "forca", "banco", "prato", "relva", "morsa"];
+
+function initWordleGame() {
+  if (currentGameCleanup) { currentGameCleanup(); currentGameCleanup = null; }
+  modalTitle.textContent = '🔤 Adivinhe a Palavra';
+
+  let difficulty = 'easy';
+  let targetWord = '';
+  let hint = '';
+  let currentRow = 0;
+  let currentCol = 0;
+  let gameOver = false;
+  const maxRows = 6;
+  let grid = [];
+
+  function startGame() {
+    if (difficulty === 'easy') {
+      const item = wordsEasy[Math.floor(Math.random() * wordsEasy.length)];
+      targetWord = item.word;
+      hint = item.hint;
+    } else {
+      targetWord = wordsHard[Math.floor(Math.random() * wordsHard.length)];
+      hint = '';
+    }
+    currentRow = 0; currentCol = 0; gameOver = false;
+    grid = Array.from({ length: maxRows }, () => Array(targetWord.length).fill(''));
+    render();
+  }
+
+  function render() {
+    const wordLen = targetWord.length;
+    let html = `<div class="wordle-container">
+      <div class="diff-selector">
+        <button class="diff-btn ${difficulty==='easy'?'active':''}" data-d="easy">Fácil (${targetWord.length} letras)</button>
+        <button class="diff-btn ${difficulty==='hard'?'active':''}" data-d="hard">Difícil (${targetWord.length} letras)</button>
+      </div>`;
+
+    if (hint && !gameOver) {
+      html += `<div class="wordle-tips">💡 Dica: ${hint}</div>`;
+    }
+
+    html += `<div class="wordle-grid" id="wordleGrid">`;
+    for (let r = 0; r < maxRows; r++) {
+      html += `<div class="wordle-row">`;
+      for (let c = 0; c < wordLen; c++) {
+        let cls = 'wordle-cell';
+        let content = grid[r][c] || '';
+        if (r < currentRow) {
+          cls += ' ' + getCellClass(r, c);
+        }
+        html += `<div class="${cls}" id="cell-${r}-${c}">${content}</div>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+
+    // Keyboard
+    const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    html += `<div class="wordle-keyboard">`;
+    rows.forEach(row => {
+      html += `<div class="wordle-key-row">`;
+      row.split('').forEach(key => {
+        let cls = 'wordle-key';
+        const state = getKeyState(key);
+        if (state) cls += ' ' + state;
+        html += `<button class="${cls}" data-key="${key}">${key.toUpperCase()}</button>`;
+      });
+      html += `</div>`;
+    });
+    html += `<div class="wordle-key-row">
+      <button class="wordle-key wide" data-key="enter">ENTER</button>
+      <button class="wordle-key wide" data-key="backspace">⌫</button>
+    </div>`;
+    html += `</div>`;
+
+    // Input area for mobile
+    html += `<div class="wordle-input-area">
+      <input type="text" class="wordle-input" id="wordleInput" maxlength="${wordLen}" placeholder="Digite..." autocomplete="off">
+      <button class="btn-wordle" id="wordleSubmit">OK</button>
+    </div>`;
+
+    html += `</div>`;
+    modalBody.innerHTML = html;
+
+    // Event listeners
+    modalBody.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        difficulty = btn.dataset.d;
+        startGame();
+      });
+    });
+
+    modalBody.querySelectorAll('.wordle-key').forEach(btn => {
+      btn.addEventListener('click', () => handleKey(btn.dataset.key));
+    });
+
+    const input = document.getElementById('wordleInput');
+    if (input) {
+      input.addEventListener('input', () => {
+        if (!gameOver) {
+          currentCol = input.value.length;
+          grid[currentRow] = input.value.toUpperCase().split('');
+          updateGrid();
+        }
+      });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') submitGuess();
+      });
+    }
+
+    document.getElementById('wordleSubmit').addEventListener('click', submitGuess);
+  }
+
+  function getCellClass(row, col) {
+    const letter = grid[row][col];
+    if (!letter) return '';
+    if (letter === targetWord[col]) return 'correct';
+    if (targetWord.includes(letter)) return 'present';
+    return 'absent';
+  }
+
+  function getKeyState(key) {
+    let state = '';
+    for (let r = 0; r < currentRow; r++) {
+      for (let c = 0; c < targetWord.length; c++) {
+        if (grid[r][c].toLowerCase() === key) {
+          if (grid[r][c] === targetWord[c]) return 'correct';
+          if (targetWord.includes(grid[r][c])) state = 'present';
+          else if (state !== 'correct' && state !== 'present') state = 'absent';
+        }
+      }
+    }
+    return state;
+  }
+
+  function updateGrid() {
+    for (let r = 0; r < maxRows; r++) {
+      for (let c = 0; c < targetWord.length; c++) {
+        const cell = document.getElementById(`cell-${r}-${c}`);
+        if (cell) {
+          cell.textContent = grid[r][c] || '';
+          cell.className = 'wordle-cell';
+          if (grid[r][c]) cell.classList.add('filled');
+          if (r < currentRow) {
+            cell.classList.add(getCellClass(r, c));
+          }
+        }
+      }
+    }
+    // Update keyboard colors
+    modalBody.querySelectorAll('.wordle-key[data-key]').forEach(btn => {
+      if (btn.dataset.key.length === 1) {
+        btn.className = 'wordle-key';
+        const state = getKeyState(btn.dataset.key);
+        if (state) btn.classList.add(state);
+      }
+    });
+  }
+
+  function handleKey(key) {
+    if (gameOver) return;
+    if (key === 'enter') { submitGuess(); return; }
+    if (key === 'backspace') {
+      if (currentCol > 0) {
+        currentCol--;
+        grid[currentRow][currentCol] = '';
+        updateGrid();
+      }
+      return;
+    }
+    if (currentCol < targetWord.length && /^[a-zA-Z]$/.test(key)) {
+      grid[currentRow][currentCol] = key.toUpperCase();
+      currentCol++;
+      updateGrid();
+    }
+  }
+
+  function submitGuess() {
+    if (gameOver) return;
+    const guess = grid[currentRow].join('');
+    if (guess.length < targetWord.length) {
+      shakeRow(currentRow);
+      return;
+    }
+    // Reveal animation
+    revealRow(currentRow, () => {
+      if (guess === targetWord) {
+        gameOver = true;
+        setTimeout(() => alert('🎉 Parabéns! Você acertou a palavra!'), 500);
+      } else {
+        currentRow++;
+        currentCol = 0;
+        if (currentRow >= maxRows) {
+          gameOver = true;
+          setTimeout(() => alert(`😔 A palavra era: ${targetWord.toUpperCase()}`), 500);
+        }
+      }
+      updateGrid();
+    });
+  }
+
+  function revealRow(row, callback) {
+    let delay = 0;
+    for (let c = 0; c < targetWord.length; c++) {
+      setTimeout(() => {
+        const cell = document.getElementById(`cell-${row}-${c}`);
+        if (cell) {
+          cell.classList.add('anim');
+          cell.className = 'wordle-cell ' + getCellClass(row, c) + ' anim';
+        }
+      }, delay);
+      delay += 200;
+    }
+    setTimeout(callback, delay + 100);
+  }
+
+  function shakeRow(row) {
+    const rowEl = document.querySelectorAll('.wordle-row')[row];
+    if (rowEl) {
+      rowEl.style.animation = 'none';
+      rowEl.offsetHeight;
+      rowEl.style.animation = 'shake .4s ease';
+    }
+  }
+
+  // Add shake keyframes
+  if (!document.getElementById('shakeStyle')) {
+    const style = document.createElement('style');
+    style.id = 'shakeStyle';
+    style.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}`;
+    document.head.appendChild(style);
+  }
+
+  modalBody.innerHTML = `<div class="wordle-container">
+    <div class="diff-selector">
+      <button class="diff-btn ${difficulty==='easy'?'active':''}" data-d="easy">Fácil</button>
+      <button class="diff-btn ${difficulty==='hard'?'active':''}" data-d="hard">Difícil</button>
+    </div>
+    <p style="color:var(--text-secondary);margin:2rem 0">Escolha a dificuldade e tente adivinhar a palavra!</p>
+    <button class="btn btn-primary" id="wordleStartBtn">▶ Iniciar</button>
+  </div>`;
+
+  modalBody.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      difficulty = btn.dataset.d;
+      modalBody.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  document.getElementById('wordleStartBtn').addEventListener('click', startGame);
+}
+
+
+/* ===========================
+   SLIDING PUZZLE
+=========================== */
+function initPuzzleGame() {
+  if (currentGameCleanup) { currentGameCleanup(); currentGameCleanup = null; }
+  modalTitle.textContent = '🧩 Sliding Puzzle';
+
+  let tiles = [];
+  let moves = 0;
+  let won = false;
+
+  function init() {
+    tiles = [1,2,3,4,5,6,7,8,0];
+    moves = 0;
+    won = false;
+    // Shuffle by making random valid moves
+    for (let i = 0; i < 200; i++) {
+      const emptyIdx = tiles.indexOf(0);
+      const neighbors = getNeighbors(emptyIdx);
+      const randNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
+      [tiles[emptyIdx], tiles[randNeighbor]] = [tiles[randNeighbor], tiles[emptyIdx]];
+    }
+    render();
+  }
+
+  function getNeighbors(idx) {
+    const row = Math.floor(idx / 3);
+    const col = idx % 3;
+    const n = [];
+    if (row > 0) n.push(idx - 3);
+    if (row < 2) n.push(idx + 3);
+    if (col > 0) n.push(idx - 1);
+    if (col < 2) n.push(idx + 1);
+    return n;
+  }
+
+  function render() {
+    let html = `<div class="puzzle-grid" id="puzzleGrid">`;
+    tiles.forEach((t, i) => {
+      if (t === 0) {
+        html += `<div class="puzzle-tile empty"></div>`;
+      } else {
+        html += `<div class="puzzle-tile" data-idx="${i}">${t}</div>`;
+      }
+    });
+    html += `</div>`;
+    html += `<div class="puzzle-moves">Movimentos: <span id="puzzleMoves">${moves}</span></div>`;
+    html += `<div style="text-align:center;margin-top:1rem">
+      <button class="btn btn-primary" id="puzzleReset">🔄 Embaralhar</button>
+    </div>`;
+
+    modalBody.innerHTML = html;
+
+    modalBody.querySelectorAll('.puzzle-tile:not(.empty)').forEach(tile => {
+      tile.addEventListener('click', () => moveTile(parseInt(tile.dataset.idx)));
+    });
+
+    document.getElementById('puzzleReset').addEventListener('click', init);
+  }
+
+  function moveTile(idx) {
+    if (won) return;
+    const emptyIdx = tiles.indexOf(0);
+    const neighbors = getNeighbors(emptyIdx);
+    if (neighbors.includes(idx)) {
+      [tiles[emptyIdx], tiles[idx]] = [tiles[idx], tiles[emptyIdx]];
+      moves++;
+      render();
+      checkWin();
+    }
+  }
+
+  function checkWin() {
+    const solution = [1,2,3,4,5,6,7,8,0];
+    if (JSON.stringify(tiles) === JSON.stringify(solution)) {
+      won = true;
+      setTimeout(() => alert(`🎉 Parabéns! Você resolveu em ${moves} movimentos!`), 300);
+    }
+  }
+
+  modalBody.innerHTML = `<div style="text-align:center;padding:2rem">
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem">Organize as peças de 1 a 8 em ordem. Clique em uma peça adjacente ao espaço vazio para movê-la.</p>
+    <button class="btn btn-primary" id="puzzleStartBtn">▶ Começar</button>
+  </div>`;
+
+  document.getElementById('puzzleStartBtn').addEventListener('click', init);
+}
+
+/* ===========================
+   UTILITY
+=========================== */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ===========================
+   CONTACT FORM
+=========================== */
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const form = this;
+  const success = document.getElementById('formSuccess');
+  form.style.display = 'none';
+  success.classList.add('show');
+  setTimeout(() => {
+    form.reset();
+    form.style.display = 'block';
+    success.classList.remove('show');
+  }, 3000);
+});
+</script>
+</body>
+</html>
